@@ -50,17 +50,6 @@ agy-wallpaper/
 
 ---
 
-## How It Differs From the Reference Repo
-
-Compared to [`erlttt0/antigravity-ascii-wallpapers`](https://github.com/erlttt0/antigravity-ascii-wallpapers):
-
-1. **100% Offline & Zero Auto-Updater:** Removed the GitHub `version.json` poller, remote script downloader, `child_process.spawn` updater helper, and runtime `vm.Script` execution.
-2. **~71% Smaller Runtime Payload:** Trimmed injected code from ~314 KB (`4` files) down to ~89 KB (`src/scenes.js`, `src/preload.js`, `src/main.js`).
-3. **No Extra Bloat:** Removed `model-slider.js` (~2,300 lines), 50 unused themes, search/filter/shuffle controls, and `ipcRenderer.invoke` agent-reactivity hooking.
-4. **Cleaner Top-Bar Spacing:** Fixed right-corner crowding and icon clipping with collision-aware spacing and configurable `Center` / `Left` / `Right` placement.
-
----
-
 ## Usage
 
 **Requirements:** Node.js 18+ (`node -v`). Zero npm packages required.
