@@ -1,0 +1,21 @@
+{
+  "name": "agy-wallpaper",
+  "version": "1.0.0",
+  "description": "Lightweight, 100% offline ASCII themes (Aurora, Black Hole, Radar) and local quota indicator for Antigravity.",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abrhmjcl/agy-wallpaper.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "status": "node manage.cjs status",
+    "verify": "node manage.cjs verify",
+    "install-mod": "node manage.cjs install",
+    "uninstall-mod": "node manage.cjs uninstall"
+  }
+}
