@@ -30,14 +30,3 @@ npm test
 ## Shortcuts & Commands
 - **Toggle panel:** `Ctrl+Alt+W` (macOS: `Opt+Cmd+W`) or click **Themes** in the top bar
 - **Slash command:** `/themes`, `/themes aurora`, `/themes blackhole`, `/themes radar`, `/themes off`
-
-## Push to GitHub
-
-```powershell
-git init
-git add .
-git commit -m "feat: initial lightweight offline agy-wallpaper"
-git branch -M main
-git remote add origin https://github.com/abrhmjcl/agy-wallpaper.git
-git push -u origin main
-```
