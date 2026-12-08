@@ -131,7 +131,7 @@ const drawAgyScene = (() => {
           const rise = d < 0 ? 1 + d * 50 : Math.exp(-d * (2.6 + L * 0.8));
           const ray = 0.45 + 0.55 * noise(s * 60 + L * 9, t * 0.18 + L);
           const pulse = 0.7 + 0.3 * Math.sin(s * 7 - t * 0.35 + L * 1.7);
-          const I = env * rise * ray * pulse * C[3] * (1 + 0.35 * (o.e || 0));
+          const I = env * rise * ray * pulse * C[3];
           if (I > v) {
             v = I;
             c = d < 0.025 ? 0 : d < 0.08 ? 1 : d < 0.17 ? 2 : L === 1 ? 4 : 3;
@@ -311,7 +311,7 @@ const drawAgyScene = (() => {
   const cache = new WeakMap();
   const atlases = new Map();
   const MAX_ATLASES = 16;
-  const o = { v: 0, c: 0, t: 0, g: -1, cw: 0, ch: 0, e: 0, p: 0 };
+  const o = { v: 0, c: 0, t: 0, g: -1, cw: 0, ch: 0 };
   const ALPHA = [0.45, 0.65, 0.85, 1];
   const DIM = [0.22, 0.5, 0.66, 1];
   const TG = [2, 2, 7, 7, 9, 10, 1, 8];
@@ -427,7 +427,7 @@ const drawAgyScene = (() => {
       st.atlas = atlasFor(theme.id, sc, theme, aw, ah, glyphs);
     }
 
-    const frameKey = `${seconds}|${calm ? `${calm.l},${calm.r},${calm.t ?? ''}` : ''}|${fx?.energy || 0}|${fx?.pulse || 0}`;
+    const frameKey = `${seconds}|${calm ? `${calm.l},${calm.r},${calm.t ?? ''}` : ''}`;
     if (st.frameKey !== frameKey) {
       st.frameKey = frameKey;
       const K = st.K;
@@ -439,20 +439,11 @@ const drawAgyScene = (() => {
 
       o.cw = cw / height;
       o.ch = ch / height;
-      o.e = fx?.energy || 0;
-      o.p = fx?.pulse || 0;
       sc.pre?.(seconds, A, o);
 
       const cl = calm ? calm.l / height : -1;
       const cr = calm ? calm.r / height : -1;
       const topH = calm?.t != null ? calm.t / height : height > 220 ? 38 / height : 0;
-      const glowUp = 1 + 0.35 * (fx?.energy || 0);
-      const fp = fx?.pulse || 0;
-      const rx = cl >= 0 && cr > cl ? (cl + cr) / 2 : half;
-      const ry = 0.92;
-      const rr = (1 - fp * fp) * Math.hypot(Math.max(rx, A - rx), ry) * 1.05;
-      const band = 0.07;
-      const amp = 0.45 + 0.75 * fp;
       const V = st.V;
       const C = st.C;
       const T = st.T;
@@ -467,18 +458,6 @@ const drawAgyScene = (() => {
           o.t = 0;
           o.g = -1;
           sc.f(x, y, seconds, A, o, i, j);
-          if (fp > 0 && !o.t) {
-            const d = Math.hypot(x - rx, y - ry);
-            const q = Math.max(1 - Math.abs(d - rr) / band, 0.55 * (1 - Math.abs(d - rr * 0.72) / band));
-            if (q > 0) {
-              const rv = q * amp;
-              if (rv > o.v) {
-                if (o.v < 0.06) o.c = 0;
-                o.v = rv;
-                o.g = -1;
-              }
-            }
-          }
           V[p] = o.v;
           C[p] = o.c;
           T[p] = o.t ? 1 : 0;
@@ -486,7 +465,7 @@ const drawAgyScene = (() => {
         }
       }
 
-      const cls = (q) => (T[q] ? C[q] : V[q] * glowUp > 0.3 ? 32 + C[q] : -1);
+      const cls = (q) => (T[q] ? C[q] : V[q] > 0.3 ? 32 + C[q] : -1);
 
       for (let j = 0, p = 0; j < rows; j++) {
         const y = ((j + 0.5) * ch) / height;
@@ -533,7 +512,7 @@ const drawAgyScene = (() => {
             if (tile) {
               g = G[p] >= 0 ? G[p] : TG[Math.floor(hash(i + (hash(i, j + phase * 31) > 0.88 ? phase : 0), j) * TG.length)];
             } else {
-              const v = V[p] * glowUp * ey;
+              const v = V[p] * ey;
               g = v < 0.06 ? 0 : G[p] >= 0 ? (v > 0.12 ? G[p] : 0) : Math.min(11, 1 + Math.floor(v * 11));
               b = v > 0.7 ? 3 : v > 0.45 ? 2 : v > 0.25 ? 1 : 0;
             }

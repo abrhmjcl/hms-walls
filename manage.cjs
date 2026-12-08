@@ -255,9 +255,6 @@ function inspect(original, preloadAddon, mainAddon, targetDir = appDirOf(resolve
     if (!preload.includes('electronNativeAPI')) {
       warnings.push('preload has no electronNativeAPI; title bar color will stay stock');
     }
-    if (!preload.includes("'agent:update-active-count'")) {
-      warnings.push('preload does not report active agents; agent reactivity disabled');
-    }
   }
 
   return { version: pkg.version || 'unknown', errors, warnings };

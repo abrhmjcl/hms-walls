@@ -52,7 +52,6 @@
       p.intensity < 15 ||
       p.intensity > 100 ||
       typeof p.paused !== 'boolean' ||
-      (p.reactive !== undefined && typeof p.reactive !== 'boolean') ||
       (p.recolor !== undefined && typeof p.recolor !== 'boolean') ||
       (p.glyphs !== undefined && !GLYPHS.has(p.glyphs)) ||
       (p.scale !== undefined && !SCALES.has(p.scale)) ||
@@ -65,7 +64,6 @@
       theme: p.theme,
       intensity: Math.round(p.intensity),
       paused: p.paused,
-      reactive: p.reactive !== false,
       recolor: p.recolor !== false,
       glyphs: p.glyphs || 'ascii',
       scale: p.scale || 'normal',

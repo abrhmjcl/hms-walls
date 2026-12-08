@@ -78,7 +78,6 @@
     theme: 'aurora',
     intensity: 100,
     paused: reduced.matches,
-    reactive: true,
     recolor: true,
     glyphs: 'ascii',
     scale: 'normal',
@@ -120,10 +119,6 @@
   let needsModeSync = false;
   let originalChrome;
   let originalChromeCaptured = false;
-  let agents = 0;
-  let energy = 0;
-  let pulse = 0;
-  let unhookAgents = null;
 
   const cleanups = [];
   const modeNodes = new Map();
@@ -138,7 +133,6 @@
       theme: p?.theme === 'off' || THEMES.some((t) => t.id === p?.theme) ? p.theme : 'aurora',
       intensity: Number.isFinite(p?.intensity) ? Math.min(100, Math.max(15, Math.round(p.intensity))) : 100,
       paused: typeof p?.paused === 'boolean' ? p.paused : reduced.matches,
-      reactive: p?.reactive !== false,
       recolor: p?.recolor !== false,
       glyphs: GLYPHS.includes(p?.glyphs) ? p.glyphs : 'ascii',
       scale: SCALES.includes(p?.scale) ? p.scale : 'normal',
@@ -146,46 +140,6 @@
       topBarPos: POSITIONS.includes(p?.topBarPos) ? p.topBarPos : 'center'
     };
   }
-
-  function hookAgents() {
-    const ipc = typeof electron_1 !== 'undefined' ? electron_1.ipcRenderer : null;
-    if (!ipc || typeof ipc.invoke !== 'function') return;
-    const original = ipc.invoke;
-    const wrapped = function (channel, ...args) {
-      if (alive && !suspended && channel === 'agent:update-active-count') {
-        try {
-          onAgents(Number(args[0]));
-        } catch {}
-      }
-      return original.call(this, channel, ...args);
-    };
-    try {
-      ipc.invoke = wrapped;
-    } catch {
-      return;
-    }
-    if (ipc.invoke === wrapped) {
-      unhookAgents = () => {
-        if (ipc.invoke === wrapped) ipc.invoke = original;
-      };
-    }
-  }
-
-  function onAgents(n) {
-    if (!Number.isFinite(n) || n < 0) return;
-    const previous = agents;
-    agents = n;
-    if (n < previous && prefs.reactive && !prefs.paused && prefs.theme !== 'off') pulse = 1;
-    if (n < previous) {
-      clearTimeout(quotaRetryTimer);
-      quotaRetryTimer = setTimeout(() => {
-        quotaRetryTimer = 0;
-        loadQuota();
-      }, 3000);
-    }
-    schedule();
-  }
-  hookAgents();
 
   // Local-only quota reader via Antigravity's 127.0.0.1 language server.
   let quota = [];
@@ -679,15 +633,11 @@
     const recolorBox = make('input', { type: 'checkbox', class: 'recolor' });
     recolor.prepend(recolorBox);
 
-    const reactive = make('label', {}, 'React to agents');
-    const reactiveBox = make('input', { type: 'checkbox', class: 'reactive' });
-    reactive.prepend(reactiveBox);
-
     const quotaPref = make('label', {}, 'Show quota');
     const quotaBox = make('input', { type: 'checkbox', class: 'quota-pref' });
     quotaPref.prepend(quotaBox);
 
-    adjust.append(intensityRow, glyphLabel, scaleLabel, posLabel, recolor, reactive, quotaPref);
+    adjust.append(intensityRow, glyphLabel, scaleLabel, posLabel, recolor, quotaPref);
 
     panel.append(header, now, choices, adjust, make('div', { class: 'save-error', role: 'alert', hidden: '' }), make('div', { class: 'status', 'aria-live': 'polite' }));
 
@@ -755,11 +705,6 @@
     listen(recolorBox, 'change', () => {
       prefs.recolor = recolorBox.checked;
       apply();
-      save();
-    });
-    listen(reactiveBox, 'change', () => {
-      prefs.reactive = reactiveBox.checked;
-      if (!prefs.reactive) pulse = 0;
       save();
     });
 
@@ -1414,8 +1359,6 @@
     shadow.querySelector('.topbar-pos').value = prefs.topBarPos;
     shadow.querySelector('.recolor').checked = prefs.recolor;
     shadow.querySelector('.recolor').disabled = off;
-    shadow.querySelector('.reactive').checked = prefs.reactive;
-    shadow.querySelector('.reactive').disabled = off;
     shadow.querySelector('.quota-pref').checked = prefs.quota;
     shadow.querySelector('.value').textContent = `${prefs.intensity}%`;
     label();
@@ -1500,7 +1443,7 @@
         time,
         0.35 + (0.65 * prefs.intensity) / 100,
         calmBox,
-        { energy, pulse, glyphs: prefs.glyphs, scale: prefs.scale }
+        { glyphs: prefs.glyphs, scale: prefs.scale }
       );
     }
   }
@@ -1535,7 +1478,7 @@
     cancelAnimationFrame(raf);
     raf = 0;
     last = performance.now();
-    if (alive && !suspended && !document.hidden && prefs.theme !== 'off' && (!prefs.paused || pulse > 0)) {
+    if (alive && !suspended && !document.hidden && prefs.theme !== 'off' && !prefs.paused) {
       raf = requestAnimationFrame(tick);
     }
   }
@@ -1545,18 +1488,14 @@
     if (now - last >= 33) {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
-      const target = prefs.reactive && agents > 0 ? 1 : 0;
-      energy += (target - energy) * Math.min(1, dt * (target ? 1.2 : 0.6));
-      if (energy < 0.002) energy = 0;
-      pulse = Math.max(0, pulse - dt / 1.8);
-      time += dt * (1 + 0.8 * energy);
+      time += dt;
       render();
       if (open && Math.floor(time * 5) !== lastPreview) {
         lastPreview = Math.floor(time * 5);
         previews();
       }
     }
-    if (!prefs.paused || pulse > 0) raf = requestAnimationFrame(tick);
+    if (!prefs.paused) raf = requestAnimationFrame(tick);
     else raf = 0;
   }
 
@@ -1595,7 +1534,6 @@
 
   function dispose() {
     pauseActivity(false);
-    unhookAgents?.();
     cleanups.forEach((f) => f());
     clearChromeTags();
     setMode(current(), true);

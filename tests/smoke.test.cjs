@@ -109,7 +109,7 @@ test('ASAR inspect and repack round-trip with SHA-256 verification', () => {
   const baseAsar = buildTestAsar({
     'package.json': JSON.stringify({ productName: 'Antigravity', version: '2.38.0', main: 'dist/main.js' }),
     'dist/main.js': 'const { app } = require("electron");\n',
-    'dist/preload.js': 'const electron_1 = require("electron");\n// electronNativeAPI \'agent:update-active-count\'\n'
+    'dist/preload.js': 'const electron_1 = require("electron");\n// electronNativeAPI\n'
   });
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-wp-asar-'));
@@ -179,8 +179,6 @@ test('scenes.js renders aurora, blackhole, and radar across glyph modes without 
     for (const glyphs of ['ascii', 'braille', 'blocks', 'katakana']) {
       canvas.ops.length = 0;
       drawAgyScene(ctx, 640, 360, theme, 1.5, 0.9, { l: 160, r: 480, t: 38 }, {
-        energy: 0.6,
-        pulse: 0.5,
         glyphs,
         scale: 'normal'
       });
@@ -243,7 +241,6 @@ test('main.js enforces 127.0.0.1 top-level origin and validates preferences stri
       theme: 'blackhole',
       intensity: 85,
       paused: false,
-      reactive: true,
       recolor: true,
       glyphs: 'braille',
       scale: 'fine',
