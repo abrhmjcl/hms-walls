@@ -1,6 +1,6 @@
 # agy-wallpaper
 
-Lightweight, **100% offline** ASCII wallpaper themes and local model-quota chip for Antigravity, trimmed to **Aurora**, **Black Hole**, and **Radar**.
+reference repo : https://github.com/erlttt0/antigravity-ascii-wallpapers
 
 ## Security & Architecture
 - **Zero external network calls:** No auto-updater, no telemetry, no `child_process` spawning, and no `eval`/`vm` execution at runtime.
